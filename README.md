@@ -1,12 +1,14 @@
 # VTS course web app
 
 An online course that walks people through starting a business, one small
-step at a time. Members get a login from the admin, work through lessons that ask them
-questions, and their answers and progress are saved.
+step at a time. Members get a login from the admin (on the Members page),
+work through lessons that ask them questions, and their answers and progress
+are saved. There is no public sign-up.
 
 - **Website:** Next.js (React), hosted on Vercel for now.
-- **Accounts and database:** Supabase. Learners can log in with email and
-  password, an emailed login link, Google, or Apple
+- **Accounts and database:** Supabase. Members log in with email and
+  password (a temporary one or an invite to start), an emailed login link,
+  Google, or Apple
   ([setup steps](docs/login-setup.md)).
 - **Lesson text:** plain files in [`content/`](content/README.md), editable without code.
 - **Database setup:** [`supabase/migrations/`](supabase/migrations), including
