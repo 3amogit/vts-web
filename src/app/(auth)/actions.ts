@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { siteUrl } from "@/lib/site-url";
 import { createClient } from "@/lib/supabase/server";
 import { safeNextPath } from "@/lib/redirect";
-import { getLoginOptions, isSocialProvider } from "@/lib/login-options";
+import { emailsEnabled, getLoginOptions, isSocialProvider } from "@/lib/login-options";
 
 export type AuthFormState = { error?: string; message?: string } | undefined;
 
@@ -94,6 +94,7 @@ export async function sendPasswordReset(
   _prev: AuthFormState,
   formData: FormData,
 ): Promise<AuthFormState> {
+  if (!emailsEnabled()) return { error: "Password reset emails are switched off." };
   const email = String(formData.get("email") ?? "").trim();
   if (!email) return { error: "Please enter your email." };
 

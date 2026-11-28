@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { isAdmin } from "@/lib/admin";
 import { isMembershipRequired } from "@/lib/membership";
+import { emailsEnabled } from "@/lib/login-options";
 import { AddEmailsForm } from "@/components/AddEmailsForm";
 import { MemberRowActions } from "@/components/MemberRowActions";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -75,7 +76,7 @@ export default async function MembersAdminPage({
       <div className="mt-8 grid gap-5 lg:grid-cols-5">
         <section className="card lg:col-span-2 self-start">
           <h2 className="mb-4 text-xl font-bold">Add people</h2>
-          <AddEmailsForm />
+          <AddEmailsForm emailsOn={emailsEnabled()} />
         </section>
 
         <section className="card lg:col-span-3">

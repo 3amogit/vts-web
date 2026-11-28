@@ -5,7 +5,7 @@ The site can offer four ways to log in:
 | Option | Works straight away? |
 | --- | --- |
 | Email + password | Yes |
-| Email me a login link (no password) | Yes |
+| Email me a login link (no password) | Off for now. Needs your own email sender, then add `email_link` and `EMAILS_ENABLED=true` (see membership-setup.md) |
 | Continue with Google | After the Google steps below (free, about 15 minutes) |
 | Continue with Apple | After the Apple steps below (needs the paid Apple Developer Program, $99/year) |
 
@@ -64,7 +64,7 @@ example Resend or Postmark) so emails aren't held back.
 
 9. Go to **Settings → Environment Variables** and add (or edit):
    - Name: `LOGIN_OPTIONS`
-   - Value: `google,email_link`
+   - Value: `google`
 10. Go to **Deployments** and **Redeploy** the latest one. The Google button
     now shows on the login and sign-up pages.
 
@@ -111,7 +111,7 @@ Apple login too. Do these steps once you've joined.
 
 ### In Vercel
 
-7. Change `LOGIN_OPTIONS` to `google,apple,email_link` and redeploy.
+7. Change `LOGIN_OPTIONS` to `google,apple` and redeploy.
 
 ---
 
