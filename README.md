@@ -12,9 +12,11 @@ questions, and their answers and progress are saved.
 - **Database setup:** [`supabase/migrations/`](supabase/migrations), including
   the security rules that keep each learner's answers private.
 
-Payments (Stripe) aren't built yet. The database already has a
-`has_paid_access` flag per learner, and lessons can be marked `"free"`, so a
-paywall can be added later (see `src/lib/access.ts`).
+Access is limited to paying members of the Circle community
+([setup steps](docs/membership-setup.md)), checked through a swappable
+"membership provider" so Circle could be replaced later.
+
+Payments themselves happen on Circle.
 
 ## Setup
 
