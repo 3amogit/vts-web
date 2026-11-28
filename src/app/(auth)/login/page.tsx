@@ -3,6 +3,7 @@ import { AuthForm } from "@/components/AuthForm";
 import { OtherLoginOptions } from "@/components/OtherLoginOptions";
 import { login } from "../actions";
 import { safeNextPath } from "@/lib/redirect";
+import { getLoginOptions } from "@/lib/login-options";
 
 export const metadata: Metadata = { title: "Log in" };
 
@@ -28,7 +29,7 @@ export default async function LoginPage({
         </p>
       )}
       <OtherLoginOptions next={nextPath} />
-      <AuthForm mode="login" action={login} next={nextPath} />
+      <AuthForm mode="login" action={login} next={nextPath} emailLinkOption={getLoginOptions().emailLink} />
     </>
   );
 }

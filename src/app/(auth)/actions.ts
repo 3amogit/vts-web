@@ -50,7 +50,6 @@ export async function signup(
   _prev: AuthFormState,
   formData: FormData,
 ): Promise<AuthFormState> {
-  const name = String(formData.get("name") ?? "").trim();
   const email = String(formData.get("email") ?? "").trim();
   const password = String(formData.get("password") ?? "");
 
@@ -62,7 +61,6 @@ export async function signup(
     email,
     password,
     options: {
-      data: { display_name: name || null },
       emailRedirectTo: callbackUrl(await siteUrl(), "/dashboard"),
     },
   });
@@ -126,4 +124,53 @@ export async function sendLoginLink(
   return {
     message: `We've sent a login link to ${email}. Open it on this device to continue.`,
   };
+}
+
+// "Forgot password?": email a link that lets the learner choose a new password.
+export async function sendPasswordReset(
+  _prev: AuthFormState,
+  formData: FormData,
+): Promise<AuthFormState> {
+  const email = String(formData.get("email") ?? "").trim();
+  if (!email) return { error: "Please enter your email." };
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: callbackUrl(await siteUrl(), "/reset-password"),
+  });
+  if (error?.status === 429) {
+    return { error: "Too many emails were sent just now. Please wait a few minutes and try again." };
+  }
+  // Say the same thing whether or not the email has an account, so nobody can
+  // use this form to find out who has signed up.
+  return {
+    message: `If ${email} has an account, we've sent it a link to choose a new password.`,
+  };
+}
+
+// The page the reset email links to: save the new password.
+export async function updatePassword(
+  _prev: AuthFormState,
+  formData: FormData,
+): Promise<AuthFormState> {
+  const password = String(formData.get("password") ?? "");
+  const confirm = String(formData.get("confirm") ?? "");
+  if (password.length < 8) return { error: "Please use a password of at least 8 characters." };
+  if (password !== confirm) return { error: "The two passwords don't match." };
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) {
+    return { error: "This reset link has expired. Please ask for a new one." };
+  }
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) {
+    if (error.code === "same_password") {
+      return { error: "That's your current password. Please choose a new one." };
+    }
+    return { error: "We couldn't save your new password. Please try again." };
+  }
+  redirect("/dashboard");
 }

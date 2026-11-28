@@ -8,10 +8,12 @@ type Props = {
   mode: "login" | "signup";
   action: (state: AuthFormState, formData: FormData) => Promise<AuthFormState>;
   next?: string;
+  // Show a small "Email me a login link instead" link (login page only).
+  emailLinkOption?: boolean;
 };
 
 // Email + password form for logging in or signing up.
-export function AuthForm({ mode, action, next }: Props) {
+export function AuthForm({ mode, action, next, emailLinkOption }: Props) {
   const [state, formAction, pending] = useActionState(action, undefined);
   const isSignup = mode === "signup";
 
@@ -29,20 +31,20 @@ export function AuthForm({ mode, action, next }: Props) {
       <form action={formAction} className="space-y-4">
         {next && <input type="hidden" name="next" value={next} />}
 
-        {isSignup && (
-          <label className="field">
-            <span>Your first name</span>
-            <input name="name" type="text" autoComplete="given-name" />
-          </label>
-        )}
-
         <label className="field">
           <span>Email</span>
           <input name="email" type="email" autoComplete="email" required />
         </label>
 
         <label className="field">
-          <span>Password</span>
+          <span className="flex items-baseline justify-between">
+            Password
+            {!isSignup && (
+              <Link href="/forgot-password" className="text-sm font-medium text-muted hover:text-ink hover:underline">
+                Forgot password?
+              </Link>
+            )}
+          </span>
           <input
             name="password"
             type="password"
@@ -62,6 +64,17 @@ export function AuthForm({ mode, action, next }: Props) {
           {pending ? "Please wait…" : isSignup ? "Create my account" : "Log in"}
         </button>
       </form>
+
+      {emailLinkOption && (
+        <p className="mt-4 text-center text-sm">
+          <Link
+            href={next && next !== "/dashboard" ? `/login/email-link?next=${encodeURIComponent(next)}` : "/login/email-link"}
+            className="font-medium text-muted hover:text-ink hover:underline"
+          >
+            Email me a login link instead
+          </Link>
+        </p>
+      )}
 
       <p className="mt-6 text-center text-sm text-muted">
         {isSignup ? (
