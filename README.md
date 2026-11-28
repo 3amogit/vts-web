@@ -12,9 +12,10 @@ questions, and their answers and progress are saved.
 - **Database setup:** [`supabase/migrations/`](supabase/migrations), including
   the security rules that keep each learner's answers private.
 
-Access is limited to paying members of the Circle community
-([setup steps](docs/membership-setup.md)), checked through a swappable
-"membership provider" so Circle could be replaced later.
+Access can be limited to an allowed-emails list managed on the in-app
+**Members** page, and/or to paying members of the Circle community
+([setup steps](docs/membership-setup.md)). Both plug into one swappable
+"membership" check, so other sources (e.g. Stripe) can be added later.
 
 Payments themselves happen on Circle.
 

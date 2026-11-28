@@ -3,27 +3,35 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { createCircleProvider } from "./circle";
 import type { MembershipProvider } from "./types";
 
-// Paid access to the course.
+// Who can use the course.
 //
-// The app keeps its own record of who has access (the "memberships" table),
-// and refreshes it from a provider every so often. Today the provider is
-// Circle. To switch to something else, add a provider file and change
-// getProvider() below; nothing else in the app needs to know.
+// There are two ways to get in, which can be used alone or together:
+//   "allowlist"  The email is on the list managed at /admin/members (or the
+//                person is an admin). Checked straight in the database.
+//   "circle"     The email has a paid Circle subscription. Circle's answer is
+//                saved in the "memberships" table and refreshed every so often.
+// To add another source later (e.g. Stripe), add a provider file like
+// circle.ts and a case in getProvider(); nothing else needs to know.
 //
 // Settings (server-only):
-//   MEMBERSHIP_PROVIDER         "circle" to require paid access. Leave unset to
+//   MEMBERSHIP_PROVIDER         "allowlist", "circle", or "allowlist,circle"
+//                               (either one is enough to get in). Leave unset to
 //                               let every logged-in person in (e.g. while setting up).
 //   MEMBERSHIP_RECHECK_MINUTES  How long a check is trusted before asking the
 //                               provider again. Default 60.
 //   MEMBERSHIP_JOIN_URL         Where people go to pay/join (shown on /join).
 
+function enabledSources() {
+  return (process.env.MEMBERSHIP_PROVIDER ?? "")
+    .split(",")
+    .map((s) => s.trim().toLowerCase())
+    .filter(Boolean);
+}
+
+// The external provider (if any) whose answers are cached in "memberships".
 export function getProvider(): MembershipProvider | null {
-  switch (process.env.MEMBERSHIP_PROVIDER?.trim().toLowerCase()) {
-    case "circle":
-      return createCircleProvider();
-    default:
-      return null;
-  }
+  if (enabledSources().includes("circle")) return createCircleProvider();
+  return null;
 }
 
 export function isMembershipRequired() {
@@ -37,8 +45,7 @@ function recheckMs() {
 
 type MembershipRow = { status: string; checked_at: string };
 
-// Does this logged-in learner have paid access right now?
-// Uses the saved answer if it's recent, otherwise asks the provider again.
+// Does this logged-in learner have access right now?
 export async function hasAccess(
   supabase: SupabaseClient,
   user: User,
@@ -46,6 +53,24 @@ export async function hasAccess(
 ): Promise<boolean> {
   if (!isMembershipRequired()) return true;
 
+  // Allowed-emails list (and admins): a quick database check, always current.
+  if (enabledSources().includes("allowlist")) {
+    const { data, error } = await supabase.rpc("has_allowlist_access");
+    if (error) console.error("Allowlist check failed", error.message);
+    if (data === true) return true;
+  }
+
+  if (!getProvider()) return false;
+  return hasProviderAccess(supabase, user, forceRecheck);
+}
+
+// External provider check (e.g. Circle): uses the saved answer if it's
+// recent, otherwise asks the provider again.
+async function hasProviderAccess(
+  supabase: SupabaseClient,
+  user: User,
+  forceRecheck: boolean,
+): Promise<boolean> {
   const { data: row } = await supabase
     .from("memberships")
     .select("status, checked_at")

@@ -3,15 +3,18 @@ import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 import { logout } from "@/app/(auth)/actions";
 import { Logo } from "./Logo";
+import { isAdmin } from "@/lib/admin";
 
 export async function SiteHeader() {
   let signedIn = false;
+  let admin = false;
   if (isSupabaseConfigured()) {
     const supabase = await createClient();
     const {
       data: { user },
     } = await supabase.auth.getUser();
     signedIn = Boolean(user);
+    if (user) admin = await isAdmin(supabase);
   }
 
   return (
@@ -26,6 +29,11 @@ export async function SiteHeader() {
               <Link href="/dashboard" className="rounded-full px-3 py-2 hover:bg-background">
                 My course
               </Link>
+              {admin && (
+                <Link href="/admin/members" className="rounded-full px-3 py-2 hover:bg-background">
+                  Members
+                </Link>
+              )}
               <form action={logout}>
                 <button type="submit" className="rounded-full px-3 py-2 text-muted hover:bg-background hover:text-ink">
                   Log out

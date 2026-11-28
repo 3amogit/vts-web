@@ -33,7 +33,7 @@ export default async function JoinPage() {
       <div className="mt-10 flex flex-wrap items-start gap-3">
         {joinUrl ? (
           <a href={joinUrl} className="btn-coral" target="_blank" rel="noopener noreferrer">
-            Join on Circle <span aria-hidden>→</span>
+            Join now <span aria-hidden>→</span>
           </a>
         ) : (
           // Placeholder until MEMBERSHIP_JOIN_URL is set in Vercel.

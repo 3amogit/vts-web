@@ -1,16 +1,67 @@
-# Only letting paying members in
+# Choosing who can use the course
 
-The app checks whether each logged-in person has an **active paid
-subscription on your Circle paywall**, using the email they logged in with.
-People without one see a "Join on Circle" page instead of the course.
+There are two ways to let people in. You can use either one, or both at once
+(being on either is enough):
 
-The answer is saved in the app's own database (the `memberships` table) and
-re-checked every hour, so if someone cancels, they lose access once their
-paid period ends. Circle is just the first "source": switching to Stripe or
-anything else later means adding one file in `src/lib/membership/`.
+- **Allowed emails list** (works now): you add people's emails on the
+  **Members** page in the app. Simple and needs no other accounts.
+- **Circle** (for later): anyone with an active paid subscription on your
+  Circle paywall gets in automatically.
+
+Everyone else who logs in sees a "The course is for members" page.
 
 Until you finish the steps below, everyone who logs in can still see the
 course, so nothing breaks while you set up.
+
+---
+
+# Option A: Allowed emails list
+
+## 1. Make yourself an admin (once)
+
+1. Sign up on your site with your own email, if you haven't already.
+2. In Supabase, open **SQL Editor**, paste this (with your email), and click
+   **Run**:
+
+   ```sql
+   update public.profiles set is_admin = true
+   where id = (select id from auth.users where email = 'you@example.com');
+   ```
+
+3. Refresh the site. You'll see a **Members** link at the top. Admins can
+   always see the course.
+
+## 2. Add people
+
+Open **Members**, paste one or more emails (a list from a spreadsheet is
+fine), and click **Add to list**. People then sign up or log in with that
+exact email. **Remove** takes access away straight away.
+
+## 3. Turn the lock on
+
+In Vercel → **Settings → Environment Variables**, add:
+
+| Name | Value |
+| --- | --- |
+| `MEMBERSHIP_PROVIDER` | `allowlist` |
+| `MEMBERSHIP_JOIN_URL` | optional: where people can join or ask for access |
+
+Then **Deployments → Redeploy**. The Members page shows whether the lock is on.
+
+Keep Supabase's **Confirm email** setting on (Authentication → Sign In /
+Providers → Email). It stops someone signing up with an email that isn't theirs.
+
+---
+
+# Option B: Circle (later)
+
+The app checks whether each logged-in person has an **active paid
+subscription on your Circle paywall**, using the email they logged in with.
+The answer is saved in the app's own database (the `memberships` table) and
+re-checked every hour, so if someone cancels, they lose access once their
+paid period ends.
+
+To use both, set `MEMBERSHIP_PROVIDER` to `allowlist,circle`.
 
 ## 1. Create a Circle API token
 
@@ -38,9 +89,9 @@ Open your project → **Settings → Environment Variables** and add:
 | `SUPABASE_SECRET_KEY` | the `sb_secret_...` key from step 2 |
 | `CIRCLE_API_TOKEN` | the Circle token from step 1 |
 | `MEMBERSHIP_JOIN_URL` | the link where people join and pay on Circle |
-| `MEMBERSHIP_PROVIDER` | `circle` |
+| `MEMBERSHIP_PROVIDER` | `circle` (or `allowlist,circle` to use both) |
 
-Add `MEMBERSHIP_PROVIDER` **last**: it's the switch that turns the check on.
+Add or change `MEMBERSHIP_PROVIDER` **last**: it's the switch that turns the check on.
 Then go to **Deployments** and **Redeploy** the latest one.
 
 ### Optional settings
@@ -58,6 +109,8 @@ see the course again.
 
 ## Troubleshooting
 
+- **"I'm on the list but stuck on the join page."** They must log in with
+  exactly the email on the list.
 - **"I paid but I'm stuck on the join page."** They must log in with the same
   email they used on Circle. They can press "I've paid, check again".
 - **Why does someone have or not have access?** In Supabase, open **Table
