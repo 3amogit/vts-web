@@ -14,7 +14,13 @@ export default async function HomePage() {
     if (user) redirect("/dashboard");
   }
 
+  // The course is members-only, so visitors go straight to the login page.
+  // To bring this landing page back, set SHOW_LANDING_PAGE=true in Vercel.
+  if (process.env.SHOW_LANDING_PAGE !== "true") redirect("/login");
+
   const course = getCourse();
+  // Where new people can join (e.g. the Circle page). Optional.
+  const joinUrl = process.env.MEMBERSHIP_JOIN_URL;
   const lessonCount = course.modules.reduce((n, m) => n + m.lessons.length, 0);
 
   return (
@@ -29,12 +35,14 @@ export default async function HomePage() {
           </h1>
           <p className="mt-6 max-w-xl text-lg text-muted">{course.description}</p>
           <div className="mt-10 flex flex-wrap gap-3">
-            <Link href="/signup" className="btn-coral">
-              Start the course <span aria-hidden>→</span>
+            <Link href="/login" className="btn-coral">
+              Log in <span aria-hidden>→</span>
             </Link>
-            <Link href="/login" className="btn-secondary">
-              I already have an account
-            </Link>
+            {joinUrl && (
+              <a href={joinUrl} className="btn-secondary">
+                Join the course
+              </a>
+            )}
           </div>
         </div>
         <span

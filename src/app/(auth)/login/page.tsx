@@ -29,7 +29,7 @@ export default async function LoginPage({
         </p>
       )}
       <OtherLoginOptions next={nextPath} />
-      <AuthForm mode="login" action={login} next={nextPath} emailLinkOption={getLoginOptions().emailLink} />
+      <AuthForm action={login} next={nextPath} emailLinkOption={getLoginOptions().emailLink} />
     </>
   );
 }

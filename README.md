@@ -1,7 +1,7 @@
 # VTS course web app
 
 An online course that walks people through starting a business, one small
-step at a time. Learners sign up, work through lessons that ask them
+step at a time. Members get a login from the admin, work through lessons that ask them
 questions, and their answers and progress are saved.
 
 - **Website:** Next.js (React), hosted on Vercel for now.

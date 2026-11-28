@@ -41,14 +41,9 @@ export async function SiteHeader() {
               </form>
             </>
           ) : (
-            <>
-              <Link href="/login" className="rounded-full px-3 py-2 hover:bg-background">
-                Log in
-              </Link>
-              <Link href="/signup" className="btn-primary px-5 py-2">
-                Get started
-              </Link>
-            </>
+            <Link href="/login" className="btn-primary px-5 py-2">
+              Log in
+            </Link>
           )}
         </nav>
       </div>

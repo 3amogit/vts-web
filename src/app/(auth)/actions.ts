@@ -1,24 +1,12 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { headers } from "next/headers";
+import { siteUrl } from "@/lib/site-url";
 import { createClient } from "@/lib/supabase/server";
 import { safeNextPath } from "@/lib/redirect";
 import { getLoginOptions, isSocialProvider } from "@/lib/login-options";
 
 export type AuthFormState = { error?: string; message?: string } | undefined;
-
-// The address of the site the learner is on, so login links bring them back
-// to the same place (this also keeps Vercel preview links working).
-async function siteUrl() {
-  const h = await headers();
-  const host = h.get("x-forwarded-host") ?? h.get("host");
-  if (host) {
-    const proto = h.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
-    return `${proto}://${host}`;
-  }
-  return (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");
-}
 
 function callbackUrl(base: string, next: string) {
   return `${base}/auth/callback?next=${encodeURIComponent(next)}`;
@@ -44,35 +32,6 @@ export async function login(
   }
 
   redirect(next);
-}
-
-export async function signup(
-  _prev: AuthFormState,
-  formData: FormData,
-): Promise<AuthFormState> {
-  const email = String(formData.get("email") ?? "").trim();
-  const password = String(formData.get("password") ?? "");
-
-  if (!email || !password) return { error: "Please enter your email and a password." };
-  if (password.length < 8) return { error: "Please use a password of at least 8 characters." };
-
-  const supabase = await createClient();
-  const { data, error } = await supabase.auth.signUp({
-    email,
-    password,
-    options: {
-      emailRedirectTo: callbackUrl(await siteUrl(), "/dashboard"),
-    },
-  });
-
-  if (error) return { error: error.message };
-
-  // If email confirmation is turned off in Supabase, the learner is signed in now.
-  if (data.session) redirect("/dashboard");
-
-  return {
-    message: "Almost there! We've sent you an email. Click the link in it to confirm your account.",
-  };
 }
 
 export async function logout() {
@@ -113,16 +72,20 @@ export async function sendLoginLink(
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithOtp({
     email,
-    options: { emailRedirectTo: callbackUrl(await siteUrl(), next) },
+    // Only people who already have an account (made on the Members page).
+    options: { emailRedirectTo: callbackUrl(await siteUrl(), next), shouldCreateUser: false },
   });
-  if (error) {
+  // For an email with no account, give the same answer so nobody can use this
+  // to find out who is a member.
+  const noAccount = error && ["otp_disabled", "signup_disabled", "user_not_found"].includes(error.code ?? "");
+  if (error && !noAccount) {
     if (error.status === 429) {
       return { error: "Too many emails were sent just now. Please wait a few minutes and try again." };
     }
     return { error: "We couldn't send the email. Please check the address and try again." };
   }
   return {
-    message: `We've sent a login link to ${email}. Open it on this device to continue.`,
+    message: `If ${email} has an account, we've sent it a login link. Open it on this device to continue.`,
   };
 }
 
@@ -165,7 +128,12 @@ export async function updatePassword(
   if (!user) {
     return { error: "This reset link has expired. Please ask for a new one." };
   }
-  const { error } = await supabase.auth.updateUser({ password });
+  // Also clears the "please choose your own password" flag that a temporary
+  // password from the Members page sets.
+  const { error } = await supabase.auth.updateUser({
+    password,
+    data: { must_change_password: false, password_set: true },
+  });
   if (error) {
     if (error.code === "same_password") {
       return { error: "That's your current password. Please choose a new one." };

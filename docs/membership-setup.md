@@ -17,27 +17,63 @@ course, so nothing breaks while you set up.
 
 # Option A: Allowed emails list
 
+There is **no public sign-up**. The site's front page goes straight to the
+login, and each person gets their login from you on the **Members** page.
+
 ## 1. Make yourself an admin (once)
 
-1. Sign up on your site with your own email, if you haven't already.
-2. In Supabase, open **SQL Editor**, paste this (with your email), and click
-   **Run**:
+In Supabase, open **SQL Editor**, paste this (with your email), and click
+**Run**:
 
-   ```sql
-   update public.profiles set is_admin = true
-   where id = (select id from auth.users where email = 'you@example.com');
-   ```
+```sql
+update public.profiles set is_admin = true
+where id = (select id from auth.users where email = 'you@example.com');
+```
 
-3. Refresh the site. You'll see a **Members** link at the top. Admins can
-   always see the course.
+Refresh the site. You'll see a **Members** link at the top. Admins can always
+see the course.
 
-## 2. Add people
+## 2. Let the site make logins (once)
+
+The Members page needs Supabase's server-only key to make logins for people.
+
+1. In Supabase, go to **Project Settings → API Keys**.
+2. Under **Secret keys**, create one if there isn't one (name it "vts-web"),
+   then copy it. It starts with `sb_secret_`. Never paste it anywhere except
+   Vercel.
+3. In Vercel → **Settings → Environment Variables**, add `SUPABASE_SECRET_KEY`
+   with that value.
+
+## 3. Turn off public sign-up in Supabase (once)
+
+In Supabase → **Authentication → Sign In / Providers**, switch **off**
+"Allow new users to sign up" and click **Save**. Now only logins made on the
+Members page exist. Google login still works for people who already have a
+login with the same email.
+
+Also check **Authentication → URL Configuration → Redirect URLs** includes
+`https://vts-web-one.vercel.app/**` (with your real site address), so the links
+in emails come back to your site.
+
+## 4. Add people
 
 Open **Members**, paste one or more emails (a list from a spreadsheet is
-fine), and click **Add to list**. People then sign up or log in with that
-exact email. **Remove** takes access away straight away.
+fine), and click **Add to list**. Then give each person their login in one of
+two ways:
 
-## 3. Turn the lock on
+- **Invite email** (tick "Email each person an invite", or press **Email
+  invite** next to someone). They get an email, click the link, and choose
+  their own password. This needs your own email sender, see step 6.
+- **Temporary password** (press **Temporary password** next to someone). The
+  page shows a password like `k7mp-x3qa-9fht` once. Send it to them privately
+  (for example in a Circle message). When they log in with it, the site asks
+  them to choose their own password straight away. Pressing it again gives
+  them a new one, which is also how you help someone who's locked out.
+
+Each person shows "No login yet", "Not logged in yet" or "Logged in".
+**Remove** takes away their access straight away.
+
+## 5. Turn the lock on
 
 In Vercel → **Settings → Environment Variables**, add:
 
@@ -48,8 +84,25 @@ In Vercel → **Settings → Environment Variables**, add:
 
 Then **Deployments → Redeploy**. The Members page shows whether the lock is on.
 
-Keep Supabase's **Confirm email** setting on (Authentication → Sign In /
-Providers → Email). It stops someone signing up with an email that isn't theirs.
+## 6. Send emails from your own address (for invites)
+
+Supabase's built-in email only sends to people on your Supabase team, a few
+per hour, so invites and "forgot password" emails won't reach members until
+you connect an email sender. Temporary passwords work without this.
+
+1. Make a free account with an email sender such as Resend (resend.com) and
+   add your domain there, following their steps.
+2. Create an SMTP password / API key there.
+3. In Supabase → **Authentication → Emails → SMTP Settings**, switch on
+   custom SMTP and fill in the details they give you (host, port, username,
+   password, and a sender like `hello@yourdomain.com`).
+4. Optional: in **Authentication → Emails → Templates → Invite user**, change
+   the wording to match your brand.
+
+## Bringing back the front page
+
+The old landing page is still in the code. To show it again, add
+`SHOW_LANDING_PAGE` = `true` in Vercel and redeploy.
 
 ---
 

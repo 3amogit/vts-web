@@ -5,6 +5,9 @@ import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { isAdmin } from "@/lib/admin";
 import { isMembershipRequired } from "@/lib/membership";
 import { AddEmailsForm } from "@/components/AddEmailsForm";
+import { MemberRowActions } from "@/components/MemberRowActions";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { accountStatus, listAccounts, type AccountStatus } from "@/lib/member-accounts";
 import { removeEmail } from "./actions";
 
 export const metadata: Metadata = { title: "Members" };
@@ -33,6 +36,12 @@ export default async function MembersAdminPage({
   const { data } = await query.returns<Row[]>();
   const rows = data ?? [];
 
+  // Whether each person has a login yet (needs the secret key).
+  const admin = createAdminClient();
+  const accounts = admin ? await listAccounts(admin) : null;
+  const statusOf = (email: string): AccountStatus | null =>
+    accounts ? accountStatus(accounts.get(email)) : null;
+
   const providers = (process.env.MEMBERSHIP_PROVIDER ?? "").toLowerCase();
   const lockOn = isMembershipRequired() && providers.includes("allowlist");
 
@@ -41,8 +50,9 @@ export default async function MembersAdminPage({
       <p className="hand -rotate-1 text-2xl text-coral">who gets in</p>
       <h1 className="mt-1 text-4xl font-extrabold tracking-tight">Members</h1>
       <p className="mt-3 max-w-2xl text-muted">
-        People whose email is on this list can use the course. They sign up or log in
-        with that same email. Removing someone takes away their access straight away.
+        People on this list can use the course. There&apos;s no public sign-up, so
+        each person gets their login from here: an invite email, or a temporary
+        password you send them. Removing someone takes away their access straight away.
       </p>
 
       <p
@@ -54,6 +64,13 @@ export default async function MembersAdminPage({
           ? "The lock is on: only people on this list (and admins) can see the course."
           : "The lock is off: anyone who logs in can see the course. See the setup guide to turn it on."}
       </p>
+
+      {!admin && (
+        <p className="mt-3 rounded-2xl bg-coral/15 px-4 py-3 text-sm text-[#8a2e18]">
+          To make logins and send invites, add <code>SUPABASE_SECRET_KEY</code> in Vercel
+          (see the setup guide), then redeploy.
+        </p>
+      )}
 
       <div className="mt-8 grid gap-5 lg:grid-cols-5">
         <section className="card lg:col-span-2 self-start">
@@ -83,13 +100,17 @@ export default async function MembersAdminPage({
           ) : (
             <ul className="mt-4 divide-y divide-border">
               {rows.map((row) => (
-                <li key={row.email} className="flex items-center justify-between gap-4 py-3">
-                  <div className="min-w-0">
-                    <p className="truncate font-medium">{row.email}</p>
+                <li key={row.email} className="flex items-start justify-between gap-4 py-3">
+                  <div className="min-w-0 flex-1">
+                    <p className="flex flex-wrap items-center gap-2">
+                      <span className="truncate font-medium">{row.email}</span>
+                      <StatusPill status={statusOf(row.email)} />
+                    </p>
                     <p className="text-xs text-muted">
                       Added {new Date(row.created_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}
                       {row.note ? ` · ${row.note}` : ""}
                     </p>
+                    {admin && <MemberRowActions email={row.email} />}
                   </div>
                   <form action={removeEmail}>
                     <input type="hidden" name="email" value={row.email} />
@@ -108,4 +129,14 @@ export default async function MembersAdminPage({
       </div>
     </div>
   );
+}
+
+function StatusPill({ status }: { status: AccountStatus | null }) {
+  if (!status) return null;
+  const look = {
+    active: ["bg-lime text-ink", "Logged in"],
+    invited: ["bg-accent-soft text-ink", "Not logged in yet"],
+    none: ["bg-background text-muted", "No login yet"],
+  }[status];
+  return <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${look[0]}`}>{look[1]}</span>;
 }
