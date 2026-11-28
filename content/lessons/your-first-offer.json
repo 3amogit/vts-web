@@ -1,0 +1,47 @@
+{
+  "title": "Your first offer",
+  "summary": "Turn your idea into something simple people can buy.",
+  "placeholder": true,
+  "steps": [
+    {
+      "id": "intro",
+      "type": "read",
+      "title": "Keep it simple",
+      "body": "PLACEHOLDER TEXT. Your first offer doesn't need to be perfect. It needs to be clear: what you'll do, for whom, and for how much."
+    },
+    {
+      "id": "offer",
+      "type": "text",
+      "prompt": "Describe your first offer in one or two sentences."
+    },
+    {
+      "id": "price",
+      "type": "text",
+      "prompt": "What will you charge, and why?",
+      "placeholder": "For example: $50 per session, because…"
+    },
+    {
+      "id": "channel",
+      "type": "choice",
+      "prompt": "Where will you tell people about it first?",
+      "options": [
+        "Friends and family",
+        "Social media",
+        "A local group or community",
+        "Email or messages to people I know",
+        "Somewhere else"
+      ]
+    },
+    {
+      "id": "first-step",
+      "type": "text",
+      "prompt": "What's one small thing you'll do in the next 48 hours to get your first customer?"
+    },
+    {
+      "id": "wrap-up",
+      "type": "read",
+      "title": "You did it",
+      "body": "PLACEHOLDER TEXT. That's the end of the course for now. Look back over your answers on your progress page, and go take that first step!"
+    }
+  ]
+}

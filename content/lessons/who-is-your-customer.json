@@ -1,0 +1,30 @@
+{
+  "title": "Who is your customer?",
+  "summary": "Picture the one person you most want to help.",
+  "placeholder": true,
+  "steps": [
+    {
+      "id": "intro",
+      "type": "read",
+      "title": "One person, not everyone",
+      "body": "PLACEHOLDER TEXT. \"Everyone\" is not a customer. It's much easier to sell when you picture one real kind of person.\n\nLet's describe that person together."
+    },
+    {
+      "id": "describe",
+      "type": "text",
+      "prompt": "Describe your ideal customer in a few sentences.",
+      "hint": "Their age, situation, job, what their week looks like."
+    },
+    {
+      "id": "problem",
+      "type": "text",
+      "prompt": "What problem do they have that your idea solves?"
+    },
+    {
+      "id": "current",
+      "type": "text",
+      "prompt": "How do they deal with that problem today?",
+      "hint": "Maybe they use a competitor, a workaround, or just put up with it."
+    }
+  ]
+}

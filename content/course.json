@@ -1,0 +1,33 @@
+{
+  "title": "Start Your Business",
+  "description": "PLACEHOLDER: A slow, step-by-step course that takes you from a rough idea to your first paying customer. Replace this text with your own course description.",
+  "placeholder": true,
+  "modules": [
+    {
+      "id": "find-your-idea",
+      "title": "Find your business idea",
+      "description": "Work out what you could offer, and why you're the right person to offer it.",
+      "lessons": [
+        "why-start",
+        "find-your-idea"
+      ]
+    },
+    {
+      "id": "know-your-customer",
+      "title": "Know your customer",
+      "description": "Get clear on who you're helping and what they actually need.",
+      "lessons": [
+        "who-is-your-customer",
+        "talk-to-customers"
+      ]
+    },
+    {
+      "id": "first-sale",
+      "title": "Make your first sale",
+      "description": "Turn your idea into a simple offer and get it in front of people.",
+      "lessons": [
+        "your-first-offer"
+      ]
+    }
+  ]
+}

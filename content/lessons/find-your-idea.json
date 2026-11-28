@@ -1,0 +1,41 @@
+{
+  "title": "Find your idea",
+  "summary": "List what you're good at and what people already ask you for.",
+  "placeholder": true,
+  "steps": [
+    {
+      "id": "intro",
+      "type": "read",
+      "title": "Ideas are everywhere",
+      "body": "PLACEHOLDER TEXT. The best first business ideas often come from things you already know, or problems you've noticed again and again.\n\nIn this lesson we'll make a few short lists, then pick one idea to explore."
+    },
+    {
+      "id": "skills",
+      "type": "text",
+      "prompt": "What are you good at, or what do people ask you for help with?",
+      "placeholder": "For example: fixing bikes, planning events, explaining money…"
+    },
+    {
+      "id": "problems",
+      "type": "text",
+      "prompt": "What everyday problems annoy you or people around you?"
+    },
+    {
+      "id": "idea",
+      "type": "text",
+      "prompt": "Combine your answers. Write down one business idea in a single sentence.",
+      "placeholder": "I help ___ to ___ by ___."
+    },
+    {
+      "id": "confidence",
+      "type": "choice",
+      "prompt": "How excited are you about this idea?",
+      "options": [
+        "Not very",
+        "A little",
+        "Quite excited",
+        "Very excited"
+      ]
+    }
+  ]
+}

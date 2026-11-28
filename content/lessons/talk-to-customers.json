@@ -1,0 +1,40 @@
+{
+  "title": "Talk to real people",
+  "summary": "Check your idea with a few short conversations.",
+  "placeholder": true,
+  "steps": [
+    {
+      "id": "intro",
+      "type": "read",
+      "title": "Ask, don't guess",
+      "body": "PLACEHOLDER TEXT. Before you spend money, talk to a few people who match your ideal customer. Ask about their problem, not about your idea.\n\nGood question: \"Tell me about the last time this happened.\"\nLess useful: \"Would you buy my product?\""
+    },
+    {
+      "id": "who",
+      "type": "text",
+      "prompt": "Name three people (or kinds of people) you could talk to this week."
+    },
+    {
+      "id": "questions",
+      "type": "text",
+      "prompt": "Write three questions you'll ask them."
+    },
+    {
+      "id": "done",
+      "type": "choice",
+      "prompt": "Have you had at least one of these conversations yet?",
+      "options": [
+        "Not yet",
+        "Yes, one",
+        "Yes, two or more"
+      ]
+    },
+    {
+      "id": "learned",
+      "type": "text",
+      "prompt": "What surprised you, or what did you learn?",
+      "optional": true,
+      "hint": "Skip this for now if you haven't talked to anyone yet, and come back later."
+    }
+  ]
+}
