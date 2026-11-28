@@ -168,3 +168,9 @@ see the course again.
   email they used on Circle. They can press "I've paid, check again".
 - **Why does someone have or not have access?** In Supabase, open **Table
   Editor → memberships**. The `detail` column says what the last check found.
+
+## After changing a setting in Vercel
+
+Vercel only uses new or changed Environment Variables after the site is built
+again. Either go to **Deployments → Redeploy**, or merge any change into
+`main` (every merge rebuilds the live site).
