@@ -5,7 +5,9 @@ step at a time. Learners sign up, work through lessons that ask them
 questions, and their answers and progress are saved.
 
 - **Website:** Next.js (React), hosted on Vercel for now.
-- **Accounts and database:** Supabase.
+- **Accounts and database:** Supabase. Learners can log in with email and
+  password, an emailed login link, Google, or Apple
+  ([setup steps](docs/login-setup.md)).
 - **Lesson text:** plain files in [`content/`](content/README.md), editable without code.
 - **Database setup:** [`supabase/migrations/`](supabase/migrations), including
   the security rules that keep each learner's answers private.
@@ -48,6 +50,9 @@ In Vercel, open your project → **Settings → Environment Variables**, and add
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | the anon / publishable key |
 | `NEXT_PUBLIC_SITE_URL` | your Vercel address, e.g. `https://vts-web.vercel.app` |
 
+Optional: add `LOGIN_OPTIONS` to choose extra ways to log in (Google, Apple,
+email login link). See [docs/login-setup.md](docs/login-setup.md).
+
 Then go to **Deployments**, open the menu on the latest one and choose
 **Redeploy**. Until the keys are added, the site shows an "Almost ready"
 message instead of the login form.
@@ -63,5 +68,5 @@ npm run dev                  # open http://localhost:3000
 ## Moving from Vercel to Netlify later
 
 Nothing here is Vercel-only. On Netlify, import the repo, keep the default
-Next.js settings, add the same three environment variables (with the new site
+Next.js settings, add the same environment variables (with the new site
 address), and update the Supabase URL settings from step 2.

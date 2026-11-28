@@ -8,9 +8,10 @@ type Props = {
   mode: "login" | "signup";
   action: (state: AuthFormState, formData: FormData) => Promise<AuthFormState>;
   next?: string;
+  hideTitle?: boolean;
 };
 
-export function AuthForm({ mode, action, next }: Props) {
+export function AuthForm({ mode, action, next, hideTitle }: Props) {
   const [state, formAction, pending] = useActionState(action, undefined);
   const isSignup = mode === "signup";
 
@@ -25,9 +26,11 @@ export function AuthForm({ mode, action, next }: Props) {
 
   return (
     <form action={formAction} className="card space-y-4">
-      <h1 className="text-2xl font-semibold">
-        {isSignup ? "Create your account" : "Welcome back"}
-      </h1>
+      {!hideTitle && (
+        <h1 className="text-2xl font-semibold">
+          {isSignup ? "Create your account" : "Welcome back"}
+        </h1>
+      )}
 
       {next && <input type="hidden" name="next" value={next} />}
 

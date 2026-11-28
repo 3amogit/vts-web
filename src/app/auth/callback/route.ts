@@ -22,5 +22,7 @@ export async function GET(request: NextRequest) {
     if (!error) return NextResponse.redirect(`${origin}${next}`);
   }
 
-  return NextResponse.redirect(`${origin}/login?error=link`);
+  // Google or Apple sends ?error=... if the learner cancelled or setup is wrong.
+  const reason = searchParams.get("error") ? "provider" : "link";
+  return NextResponse.redirect(`${origin}/login?error=${reason}`);
 }
