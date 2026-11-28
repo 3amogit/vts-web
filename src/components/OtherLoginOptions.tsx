@@ -1,13 +1,12 @@
 import { getLoginOptions } from "@/lib/login-options";
 import { loginWithProvider } from "@/app/(auth)/actions";
-import { EmailLinkForm } from "./EmailLinkForm";
 
-// The "Continue with Google / Apple" buttons and the "email me a link" form,
-// shown above the email + password form. Which ones appear is controlled by
+// The "Continue with Google / Apple" buttons, shown above the email +
+// password form. Which ones appear is controlled by
 // the LOGIN_OPTIONS setting (see src/lib/login-options.ts).
 export function OtherLoginOptions({ next }: { next: string }) {
-  const { social, emailLink } = getLoginOptions();
-  if (social.length === 0 && !emailLink) return null;
+  const { social } = getLoginOptions();
+  if (social.length === 0) return null;
 
   return (
     <div className="space-y-3">
@@ -35,11 +34,9 @@ export function OtherLoginOptions({ next }: { next: string }) {
         </form>
       ))}
 
-      {emailLink && <EmailLinkForm next={next} />}
-
       <div className="flex items-center gap-3 py-3 text-xs font-medium text-muted">
         <span className="h-px flex-1 bg-ink/10" />
-        or with a password
+        or with email
         <span className="h-px flex-1 bg-ink/10" />
       </div>
     </div>
