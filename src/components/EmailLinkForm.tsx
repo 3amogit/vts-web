@@ -10,7 +10,7 @@ export function EmailLinkForm({ next }: { next: string }) {
 
   if (state?.message) {
     return (
-      <p role="status" className="rounded-lg bg-accent-soft p-3 text-sm">
+      <p role="status" className="rounded-2xl bg-lime/40 px-4 py-3 text-sm">
         {state.message}
       </p>
     );
@@ -19,13 +19,13 @@ export function EmailLinkForm({ next }: { next: string }) {
   if (!open) {
     return (
       <button type="button" className="btn-secondary w-full" onClick={() => setOpen(true)}>
-        Email me a login link
+        <span aria-hidden>✉️</span> Email me a login link
       </button>
     );
   }
 
   return (
-    <form action={formAction} className="space-y-3 rounded-lg border border-border p-4">
+    <form action={formAction} className="space-y-3 rounded-3xl bg-paper p-5">
       <input type="hidden" name="next" value={next} />
       <label className="field">
         <span>Email</span>
@@ -36,7 +36,7 @@ export function EmailLinkForm({ next }: { next: string }) {
         creates your account too.
       </p>
       {state?.error && (
-        <p role="alert" className="text-sm text-red-700 dark:text-red-400">
+        <p role="alert" className="text-sm text-[#8a2e18]">
           {state.error}
         </p>
       )}

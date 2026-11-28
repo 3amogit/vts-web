@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import type { Lesson, Step } from "@/lib/course";
-import { completeLesson, saveStep } from "@/app/lessons/[slug]/actions";
+import { completeLesson, saveStep } from "@/app/(app)/lessons/[slug]/actions";
 import { ProgressBar } from "./ProgressBar";
 
 type Props = {
@@ -55,10 +55,8 @@ export function LessonPlayer({
   if (finished) {
     return (
       <div className="card mt-8 text-center">
-        <p className="text-4xl" aria-hidden>
-          🎉
-        </p>
-        <h2 className="mt-2 text-2xl font-semibold">Lesson complete</h2>
+        <p className="hand -rotate-2 text-3xl text-coral">nice one!</p>
+        <h2 className="mt-2 text-3xl font-extrabold tracking-tight">Lesson complete</h2>
         <p className="mt-2 text-muted">Your answers are saved. You can come back to them any time.</p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           {nextLesson && (
@@ -67,7 +65,7 @@ export function LessonPlayer({
             </Link>
           )}
           <Link href="/dashboard" className="btn-secondary">
-            Back to my progress
+            Back to my course
           </Link>
         </div>
       </div>
@@ -82,7 +80,7 @@ export function LessonPlayer({
         </span>
         {alreadyCompleted && <span>You&apos;ve completed this lesson before</span>}
       </div>
-      <ProgressBar value={((index + 1) / total) * 100} className="mt-2" />
+      <ProgressBar value={((index + 1) / total) * 100} className="mt-2 bg-paper" />
 
       <div className="card mt-6">
         <StepView
@@ -93,7 +91,7 @@ export function LessonPlayer({
       </div>
 
       {error && (
-        <p role="alert" className="mt-4 text-sm text-red-700 dark:text-red-400">
+        <p role="alert" className="mt-4 rounded-xl bg-coral/15 px-4 py-3 text-sm text-[#8a2e18]">
           {error}
         </p>
       )}
@@ -135,7 +133,7 @@ function StepView({
   if (step.type === "read") {
     return (
       <div>
-        {step.title && <h2 className="text-xl font-semibold">{step.title}</h2>}
+        {step.title && <h2 className="text-2xl font-bold tracking-tight">{step.title}</h2>}
         <div className="mt-3 space-y-4 leading-relaxed">
           {step.body.split(/\n\s*\n/).map((para, i) => (
             <p key={i} className="whitespace-pre-line">
@@ -149,8 +147,8 @@ function StepView({
 
   const label = (
     <>
-      <h2 className="text-xl font-semibold">{step.prompt}</h2>
-      {step.hint && <p className="mt-2 text-muted">{step.hint}</p>}
+      <h2 className="text-2xl font-bold tracking-tight">{step.prompt}</h2>
+      {step.hint && <p className="hand mt-2 text-lg text-muted">{step.hint}</p>}
       {step.optional && <p className="mt-1 text-sm text-muted">(Optional)</p>}
     </>
   );
@@ -160,7 +158,7 @@ function StepView({
       <label className="block">
         {label}
         <textarea
-          className="mt-4 min-h-40 w-full rounded-lg border border-border bg-background px-3 py-2 text-base outline-none focus:border-accent focus:ring-2 focus:ring-accent/30"
+          className="mt-4 min-h-40 w-full rounded-2xl border border-border bg-background px-4 py-3 text-base outline-none focus:border-ink focus:ring-4 focus:ring-lime/60"
           value={value}
           placeholder={step.placeholder ?? "Type your answer here…"}
           onChange={(e) => onChange(e.target.value)}
@@ -176,8 +174,8 @@ function StepView({
         {step.options.map((option) => (
           <label
             key={option}
-            className={`flex cursor-pointer items-center gap-3 rounded-lg border px-4 py-3 transition ${
-              value === option ? "border-accent bg-accent-soft" : "border-border hover:bg-accent-soft"
+            className={`flex cursor-pointer items-center gap-3 rounded-2xl border px-4 py-3 transition ${
+              value === option ? "border-ink bg-accent-soft" : "border-border hover:border-ink/40"
             }`}
           >
             <input
@@ -186,7 +184,7 @@ function StepView({
               value={option}
               checked={value === option}
               onChange={() => onChange(option)}
-              className="accent-[var(--accent)]"
+              className="accent-[var(--ink)]"
             />
             <span>{option}</span>
           </label>

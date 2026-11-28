@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { AuthForm } from "@/components/AuthForm";
-import { OtherLoginOptions, hasOtherLoginOptions } from "@/components/OtherLoginOptions";
+import { OtherLoginOptions } from "@/components/OtherLoginOptions";
 import { login } from "../actions";
 import { safeNextPath } from "@/lib/redirect";
 
@@ -20,13 +20,15 @@ export default async function LoginPage({
   const nextPath = safeNextPath(next);
   return (
     <>
+      <h1 className="text-3xl font-extrabold tracking-tight">Welcome back</h1>
+      <p className="mt-2 mb-8 text-muted">Pick up right where you left off.</p>
       {error && (
-        <p className="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-800 dark:bg-red-950 dark:text-red-200">
+        <p className="mb-6 rounded-xl bg-coral/15 px-4 py-3 text-sm text-[#8a2e18]">
           {ERRORS[error] ?? ERRORS.link}
         </p>
       )}
-      <OtherLoginOptions next={nextPath} title="Welcome back" />
-      <AuthForm mode="login" action={login} next={nextPath} hideTitle={hasOtherLoginOptions()} />
+      <OtherLoginOptions next={nextPath} />
+      <AuthForm mode="login" action={login} next={nextPath} />
     </>
   );
 }

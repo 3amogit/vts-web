@@ -1,11 +1,16 @@
 import type { Metadata } from "next";
-import { Geist } from "next/font/google";
+import { Inter, Kalam } from "next/font/google";
 import "./globals.css";
-import { SiteHeader } from "@/components/SiteHeader";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const inter = Inter({
+  variable: "--font-inter",
   subsets: ["latin"],
+});
+
+const kalam = Kalam({
+  variable: "--font-kalam",
+  subsets: ["latin"],
+  weight: ["300", "400", "700"],
 });
 
 // Every page shows whether the learner is logged in, so render on each request.
@@ -13,8 +18,8 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: {
-    default: "Start Your Business",
-    template: "%s · Start Your Business",
+    default: "valuetostart",
+    template: "%s · valuetostart",
   },
   description: "A step-by-step course on starting your own business.",
 };
@@ -26,9 +31,8 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${geistSans.variable} min-h-screen antialiased`}>
-        <SiteHeader />
-        <main>{children}</main>
+      <body className={`${inter.variable} ${kalam.variable} min-h-screen antialiased`}>
+        {children}
       </body>
     </html>
   );

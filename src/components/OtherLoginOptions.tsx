@@ -5,18 +5,12 @@ import { EmailLinkForm } from "./EmailLinkForm";
 // The "Continue with Google / Apple" buttons and the "email me a link" form,
 // shown above the email + password form. Which ones appear is controlled by
 // the LOGIN_OPTIONS setting (see src/lib/login-options.ts).
-export function hasOtherLoginOptions() {
-  const { social, emailLink } = getLoginOptions();
-  return social.length > 0 || emailLink;
-}
-
-export function OtherLoginOptions({ next, title }: { next: string; title: string }) {
+export function OtherLoginOptions({ next }: { next: string }) {
   const { social, emailLink } = getLoginOptions();
   if (social.length === 0 && !emailLink) return null;
 
   return (
-    <div className="card mb-4 space-y-3">
-      <h1 className="mb-2 text-2xl font-semibold">{title}</h1>
+    <div className="space-y-3">
       {social.map((provider) => (
         <form key={provider} action={loginWithProvider}>
           <input type="hidden" name="provider" value={provider} />
@@ -24,7 +18,7 @@ export function OtherLoginOptions({ next, title }: { next: string; title: string
           {provider === "apple" ? (
             <button
               type="submit"
-              className="flex w-full items-center justify-center gap-2 rounded-lg bg-black px-5 py-2.5 font-medium text-white transition hover:opacity-90 dark:bg-white dark:text-black"
+              className="flex w-full items-center justify-center gap-2.5 rounded-full bg-ink px-5 py-3 font-semibold text-paper transition hover:bg-ink/85"
             >
               <AppleLogo />
               Continue with Apple
@@ -32,7 +26,7 @@ export function OtherLoginOptions({ next, title }: { next: string; title: string
           ) : (
             <button
               type="submit"
-              className="flex w-full items-center justify-center gap-2 rounded-lg border border-[#dadce0] bg-white px-5 py-2.5 font-medium text-[#1f1f1f] transition hover:bg-[#f8f9fa]"
+              className="flex w-full items-center justify-center gap-2.5 rounded-full border border-ink/15 bg-paper px-5 py-3 font-semibold text-ink transition hover:border-ink/40"
             >
               <GoogleLogo />
               Continue with Google
@@ -43,10 +37,10 @@ export function OtherLoginOptions({ next, title }: { next: string; title: string
 
       {emailLink && <EmailLinkForm next={next} />}
 
-      <div className="flex items-center gap-3 pt-1 text-xs text-muted uppercase">
-        <span className="h-px flex-1 bg-border" />
-        or use a password
-        <span className="h-px flex-1 bg-border" />
+      <div className="flex items-center gap-3 py-3 text-xs font-medium text-muted">
+        <span className="h-px flex-1 bg-ink/10" />
+        or with a password
+        <span className="h-px flex-1 bg-ink/10" />
       </div>
     </div>
   );

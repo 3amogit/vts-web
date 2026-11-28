@@ -1,30 +1,29 @@
 @import "tailwindcss";
 
+/* valuetostart brand
+   Black #1A1814 · White #FFFFFF · Coral #F26B4E · Lime #D1DE44
+   Inter for everything, Kalam (handwritten) for little accents. */
 :root {
-  --background: #faf8f5;
-  --surface: #ffffff;
-  --foreground: #1f1d1a;
-  --muted: #6b665e;
-  --border: #e6e1d9;
-  --accent: #2f6f4f;
-  --accent-foreground: #ffffff;
-  --accent-soft: #e4efe8;
-}
+  --ink: #1a1814;
+  --paper: #ffffff;
+  --coral: #f26b4e;
+  --lime: #d1de44;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #161514;
-    --surface: #1f1e1c;
-    --foreground: #eeebe6;
-    --muted: #a39d93;
-    --border: #34312d;
-    --accent: #6cbf93;
-    --accent-foreground: #0f1f16;
-    --accent-soft: #1f3328;
-  }
+  --background: #f4f3ef;
+  --surface: var(--paper);
+  --foreground: var(--ink);
+  --muted: #6e6a62;
+  --border: #e4e2dc;
+  --accent: var(--ink);
+  --accent-foreground: var(--paper);
+  --accent-soft: #f0f4cc;
 }
 
 @theme inline {
+  --color-ink: var(--ink);
+  --color-paper: var(--paper);
+  --color-coral: var(--coral);
+  --color-lime: var(--lime);
   --color-background: var(--background);
   --color-surface: var(--surface);
   --color-foreground: var(--foreground);
@@ -33,36 +32,46 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent-soft: var(--accent-soft);
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-inter);
+  --font-hand: var(--font-kalam);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  font-family: var(--font-inter), system-ui, sans-serif;
 }
 
 @layer components {
   .card {
-    @apply rounded-2xl border border-border bg-surface p-6 shadow-sm;
+    @apply rounded-3xl border border-border bg-surface p-6;
   }
   .btn-primary {
-    @apply inline-flex items-center justify-center rounded-lg bg-accent px-5 py-2.5 font-medium text-accent-foreground transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-ink px-6 py-3 font-semibold text-paper transition hover:bg-ink/85 disabled:cursor-not-allowed disabled:opacity-40;
+  }
+  .btn-coral {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-coral px-6 py-3 font-semibold text-ink transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-40;
   }
   .btn-secondary {
-    @apply inline-flex items-center justify-center rounded-lg border border-border bg-surface px-5 py-2.5 font-medium transition hover:bg-accent-soft disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-ink/15 bg-paper px-6 py-3 font-semibold transition hover:border-ink/40 disabled:cursor-not-allowed disabled:opacity-40;
   }
   .link {
-    @apply font-medium text-accent underline underline-offset-2;
+    @apply font-semibold underline decoration-coral decoration-2 underline-offset-4 hover:decoration-ink;
   }
   .field {
     @apply flex flex-col gap-1.5 text-sm font-medium;
   }
   .field input,
   .field textarea {
-    @apply rounded-lg border border-border bg-background px-3 py-2 text-base font-normal outline-none focus:border-accent focus:ring-2 focus:ring-accent/30;
+    @apply rounded-xl border border-border bg-paper px-4 py-3 text-base font-normal outline-none focus:border-ink focus:ring-4 focus:ring-lime/60;
+  }
+  .hand {
+    @apply font-hand;
+  }
+  .highlight {
+    @apply rounded-lg bg-lime px-1.5 box-decoration-clone;
   }
   .placeholder-badge {
-    @apply inline-block rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold tracking-wide text-amber-900 uppercase dark:bg-amber-900/40 dark:text-amber-200;
+    @apply inline-block rounded-full bg-coral/15 px-3 py-1 text-xs font-semibold tracking-wide text-[#a8381f] uppercase;
   }
 }
