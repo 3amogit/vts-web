@@ -1,9 +1,15 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { getSupabaseConfig } from "./config";
+import { hasAccess } from "@/lib/membership";
 
-// Pages that need a signed-in learner.
-const PROTECTED_PREFIXES = ["/dashboard", "/lessons"];
+// Pages that need a signed-in learner with paid access.
+const MEMBER_PREFIXES = ["/dashboard", "/lessons"];
+// Pages that only need a signed-in learner.
+const SIGNED_IN_PREFIXES = [...MEMBER_PREFIXES, "/join"];
+
+const matches = (path: string, prefixes: string[]) =>
+  prefixes.some((prefix) => path === prefix || path.startsWith(`${prefix}/`));
 
 // Keeps the login session fresh on every request and sends signed-out
 // visitors to the login page when they open a protected page.
@@ -36,17 +42,29 @@ export async function updateSession(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   const path = request.nextUrl.pathname;
-  const isProtected = PROTECTED_PREFIXES.some(
-    (prefix) => path === prefix || path.startsWith(`${prefix}/`),
-  );
 
-  if (!user && isProtected) {
+  if (!user && matches(path, SIGNED_IN_PREFIXES)) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
     url.search = "";
     url.searchParams.set("next", path);
-    return NextResponse.redirect(url);
+    return redirectKeepingCookies(url, response);
+  }
+
+  // Signed in but no paid membership: send them to the "join" page.
+  if (user && matches(path, MEMBER_PREFIXES) && !(await hasAccess(supabase, user))) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/join";
+    url.search = "";
+    return redirectKeepingCookies(url, response);
   }
 
   return response;
+}
+
+// Redirect, but keep any refreshed login cookies so the learner stays signed in.
+function redirectKeepingCookies(url: URL, from: NextResponse) {
+  const redirect = NextResponse.redirect(url);
+  from.cookies.getAll().forEach((cookie) => redirect.cookies.set(cookie));
+  return redirect;
 }

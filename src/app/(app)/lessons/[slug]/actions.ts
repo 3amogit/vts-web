@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { getLesson } from "@/lib/course";
 import { createClient } from "@/lib/supabase/server";
+import { hasAccess } from "@/lib/membership";
 
 type Result = { ok: true } | { ok: false; error: string };
 
@@ -11,6 +12,10 @@ async function signedIn() {
   const {
     data: { user },
   } = await supabase.auth.getUser();
+  // Lessons are for paying members only.
+  if (user && !(await hasAccess(supabase, user))) {
+    return { supabase, user: null };
+  }
   return { supabase, user };
 }
 
