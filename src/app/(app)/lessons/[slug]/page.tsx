@@ -65,13 +65,13 @@ export default async function LessonPage({ params }: Params) {
   const nextLesson = order[index + 1];
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-10">
-      <Link href="/dashboard" className="text-sm text-muted hover:underline">
-        ← My progress
+    <div className="mx-auto max-w-2xl px-4 py-10 sm:py-14">
+      <Link href="/dashboard" className="text-sm font-semibold text-muted hover:text-ink">
+        ← My course
       </Link>
       <div className="mt-4">
         {lesson.placeholder && <span className="placeholder-badge">Placeholder lesson</span>}
-        <h1 className="mt-2 text-3xl font-bold tracking-tight">{lesson.title}</h1>
+        <h1 className="mt-3 text-4xl font-extrabold tracking-tight">{lesson.title}</h1>
         {lesson.summary && <p className="mt-2 text-muted">{lesson.summary}</p>}
       </div>
       <LessonPlayer
