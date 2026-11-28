@@ -6,7 +6,7 @@ import { hasAccess } from "@/lib/membership";
 // Pages that need a signed-in learner with paid access.
 const MEMBER_PREFIXES = ["/dashboard", "/lessons"];
 // Pages that only need a signed-in learner.
-const SIGNED_IN_PREFIXES = [...MEMBER_PREFIXES, "/join"];
+const SIGNED_IN_PREFIXES = [...MEMBER_PREFIXES, "/join", "/admin"];
 
 const matches = (path: string, prefixes: string[]) =>
   prefixes.some((prefix) => path === prefix || path.startsWith(`${prefix}/`));
