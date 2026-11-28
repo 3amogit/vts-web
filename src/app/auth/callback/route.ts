@@ -3,7 +3,7 @@ import type { EmailOtpType } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 import { safeNextPath } from "@/lib/redirect";
 
-// The link in the sign-up confirmation email lands here. We swap the one-time
+// Links in our emails (and Google/Apple logins) land here. We swap the one-time
 // code for a login session, then send the learner on to their dashboard.
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = request.nextUrl;
@@ -20,6 +20,12 @@ export async function GET(request: NextRequest) {
   } else if (tokenHash && type) {
     const { error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type });
     if (!error) return NextResponse.redirect(`${origin}${next}`);
+  }
+
+  // Invite emails put the login details after a "#", which the server can't
+  // see. Pass the visit on to a page that can (the browser keeps the "#" part).
+  if (!code && !tokenHash && !searchParams.get("error")) {
+    return NextResponse.redirect(`${origin}/auth/welcome?next=${encodeURIComponent(next)}`);
   }
 
   // Google or Apple sends ?error=... if the learner cancelled or setup is wrong.

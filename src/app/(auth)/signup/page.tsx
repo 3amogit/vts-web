@@ -1,17 +1,7 @@
-import type { Metadata } from "next";
-import { AuthForm } from "@/components/AuthForm";
-import { OtherLoginOptions } from "@/components/OtherLoginOptions";
-import { signup } from "../actions";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = { title: "Sign up" };
-
+// There is no public sign-up: people get their login from the Members page.
+// Old links to /signup go to the login page instead.
 export default function SignupPage() {
-  return (
-    <>
-      <h1 className="text-3xl font-extrabold tracking-tight">Let&apos;s get you started</h1>
-      <p className="mt-2 mb-8 text-muted">Create your account to begin the course.</p>
-      <OtherLoginOptions next="/dashboard" />
-      <AuthForm mode="signup" action={signup} />
-    </>
-  );
+  redirect("/login");
 }

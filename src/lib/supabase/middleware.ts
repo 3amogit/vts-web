@@ -51,6 +51,15 @@ export async function updateSession(request: NextRequest) {
     return redirectKeepingCookies(url, response);
   }
 
+  // Logged in with a temporary password from the Members page: ask them to
+  // choose their own before anything else.
+  if (user?.user_metadata?.must_change_password && matches(path, SIGNED_IN_PREFIXES)) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/reset-password";
+    url.search = "";
+    return redirectKeepingCookies(url, response);
+  }
+
   // Signed in but no paid membership: send them to the "join" page.
   if (user && matches(path, MEMBER_PREFIXES) && !(await hasAccess(supabase, user))) {
     const url = request.nextUrl.clone();
