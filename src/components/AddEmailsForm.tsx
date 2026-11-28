@@ -3,7 +3,7 @@
 import { useActionState, useEffect, useRef } from "react";
 import { addEmails } from "@/app/(app)/admin/members/actions";
 
-export function AddEmailsForm() {
+export function AddEmailsForm({ emailsOn }: { emailsOn: boolean }) {
   const [state, formAction, pending] = useActionState(addEmails, undefined);
   const formRef = useRef<HTMLFormElement>(null);
 
@@ -32,7 +32,7 @@ export function AddEmailsForm() {
         <input name="note" type="text" placeholder="e.g. November cohort" />
       </label>
       <label className="flex items-start gap-3 text-sm">
-        <input type="checkbox" name="invite" defaultChecked className="mt-1 accent-[var(--ink)]" />
+        <input type="checkbox" name="invite" defaultChecked={emailsOn} className="mt-1 accent-[var(--ink)]" />
         <span>
           <span className="font-semibold">Email each person an invite</span>
           <span className="block text-muted">

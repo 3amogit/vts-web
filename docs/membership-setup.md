@@ -98,6 +98,9 @@ you connect an email sender. Temporary passwords work without this.
    password, and a sender like `hello@yourdomain.com`).
 4. Optional: in **Authentication → Emails → Templates → Invite user**, change
    the wording to match your brand.
+5. In Vercel, add `EMAILS_ENABLED` = `true` and redeploy. This switches on
+   "Forgot password?" emails and ticks the invite box by default. Until then,
+   "Forgot password?" tells people to ask you for a new temporary password.
 
 ## Bringing back the front page
 
