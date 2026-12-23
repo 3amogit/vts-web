@@ -10,6 +10,8 @@ export const metadata: Metadata = { title: "Log in" };
 const ERRORS: Record<string, string> = {
   link: "That link didn't work or has expired. Please try again.",
   provider: "That login option isn't working right now. Please try another way.",
+  password: "That email and password didn't match. Please try again.",
+  unconfirmed: "Please confirm your email first. Check your inbox for the link we sent.",
 };
 
 export default async function LoginPage({

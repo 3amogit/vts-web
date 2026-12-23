@@ -1,5 +1,5 @@
 import { getLoginOptions } from "@/lib/login-options";
-import { loginWithProvider } from "@/app/(auth)/actions";
+import { ProviderForm } from "./ProviderForm";
 
 // The "Continue with Google / Apple" buttons, shown above the email +
 // password form. Which ones appear is controlled by
@@ -11,7 +11,7 @@ export function OtherLoginOptions({ next }: { next: string }) {
   return (
     <div className="space-y-3">
       {social.map((provider) => (
-        <form key={provider} action={loginWithProvider}>
+        <ProviderForm key={provider}>
           <input type="hidden" name="provider" value={provider} />
           <input type="hidden" name="next" value={next} />
           {provider === "apple" ? (
@@ -31,7 +31,7 @@ export function OtherLoginOptions({ next }: { next: string }) {
               Continue with Google
             </button>
           )}
-        </form>
+        </ProviderForm>
       ))}
 
       <div className="flex items-center gap-3 py-3 text-xs font-medium text-muted">

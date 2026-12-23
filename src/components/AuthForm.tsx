@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useActionState } from "react";
 import type { AuthFormState } from "@/app/(auth)/actions";
+import { useEmbedded } from "@/lib/use-embedded";
 
 type Props = {
   action: (state: AuthFormState, formData: FormData) => Promise<AuthFormState>;
@@ -15,6 +16,12 @@ type Props = {
 // on the Members page.
 export function AuthForm({ action, next, emailLinkOption }: Props) {
   const [state, formAction, pending] = useActionState(action, undefined);
+  const embedded = useEmbedded();
+  // Inside another website, open links and the login itself in the full window.
+  const target = embedded ? "_top" : undefined;
+  const formProps = embedded
+    ? { action: "/auth/login", method: "post", target }
+    : { action: formAction };
 
   if (state?.message) {
     return (
@@ -27,7 +34,7 @@ export function AuthForm({ action, next, emailLinkOption }: Props) {
 
   return (
     <div>
-      <form action={formAction} className="space-y-4">
+      <form key={embedded ? "embedded" : "page"} {...formProps} className="space-y-4">
         {next && <input type="hidden" name="next" value={next} />}
 
         <label className="field">
@@ -38,7 +45,7 @@ export function AuthForm({ action, next, emailLinkOption }: Props) {
         <label className="field">
           <span className="flex items-baseline justify-between">
             Password
-            <Link href="/forgot-password" className="text-sm font-medium text-muted hover:text-ink hover:underline">
+            <Link href="/forgot-password" target={target} className="text-sm font-medium text-muted hover:text-ink hover:underline">
               Forgot password?
             </Link>
           </span>
@@ -65,6 +72,7 @@ export function AuthForm({ action, next, emailLinkOption }: Props) {
         <p className="mt-4 text-center text-sm">
           <Link
             href={next && next !== "/dashboard" ? `/login/email-link?next=${encodeURIComponent(next)}` : "/login/email-link"}
+            target={target}
             className="font-medium text-muted hover:text-ink hover:underline"
           >
             Email me a login link instead
